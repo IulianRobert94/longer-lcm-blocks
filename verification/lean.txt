@@ -1,0 +1,36 @@
+def Blocks.block : ℕ → ℕ → ℕ :=
+fun x k => (Finset.range k).lcm fun i => x + i
+def Blocks.M : ℕ → ℕ → ℕ :=
+fun k n => (Finset.range k).lcm fun i => n + i + 1
+def Blocks.consecLcm : ℕ → ℕ → ℕ :=
+fun x k => (Finset.Ico x (x + k)).lcm id
+def Blocks.StrongerConsecutiveLcmConjecture : Prop :=
+∀ (C : ℕ), 1 ≤ C → ∃ k x y, 1 ≤ k ∧ 0 < x ∧ x < y ∧ x + k < y ∧ Blocks.consecLcm x k > Blocks.consecLcm y (k + C)
+Blocks.strongerConsecutiveLcmConjecture : Blocks.StrongerConsecutiveLcmConjecture
+structure Blocks.Fits (k C : ℕ) : Prop
+number of parameters: 2
+fields:
+  Blocks.Fits.big : 10000 ≤ k
+  Blocks.Fits.scale : (100 * Real.log ↑k) ^ 2 ≤ ↑k
+  Blocks.Fits.budget : 100000000 * (↑C + 1) ^ 2 * Real.log ↑k < ↑k
+constructor:
+  Blocks.Fits.mk {k C : ℕ} (big : 10000 ≤ k) (scale : (100 * Real.log ↑k) ^ 2 ≤ ↑k)
+    (budget : 100000000 * (↑C + 1) ^ 2 * Real.log ↑k < ↑k) : Blocks.Fits k C
+Blocks.quantitative {k C : ℕ} (hb : Blocks.Fits k C) :
+  ∃ n m,
+    k ^ 9 ≤ n ∧ n + k < m ∧ m < k ^ 9 + 5 * k ^ 6 ∧ m + k + C ≤ k ^ 10 ∧ k ^ (C + 1) * Blocks.M (k + C) m < Blocks.M k n
+Blocks.cambie_all_large (C : ℕ) :
+  ∀ᶠ (k : ℕ) in Filter.atTop,
+    ∃ x y, 0 < x ∧ x + k < y ∧ y + k + C - 1 ≤ k ^ 10 ∧ k ^ (C + 1) * Blocks.block y (k + C) < Blocks.block x k
+Blocks.cambie_conjecture_two (C : ℕ) (_hC : 1 ≤ C) :
+  ∃ k x y, 0 < k ∧ 0 < x ∧ x < y ∧ x + k < y ∧ Blocks.block y (k + C) < Blocks.block x k
+'Blocks.log_M' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.cross_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.variance_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.weight_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.diag_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.big_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.quantitative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.cambie_all_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.cambie_conjecture_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Blocks.strongerConsecutiveLcmConjecture' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,357 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Longer blocks with smaller least common multiple},pdfauthor={Iulian Robert Andrei}}
+\definecolor{ink}{HTML}{123547}
+\definecolor{accent}{HTML}{096960}
+\definecolor{teal}{HTML}{096960}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Least common multiples}}
+\fancyhead[R]{\small\color{ink}Iulian Robert Andrei}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\spn}{\mathrm{span}}
+\newcommand{\bit}{\ell}
+\newcommand{\file}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\sep}{\enspace$\cdot$\enspace}
+\newcommand{\Sref}[1]{\S\ref{#1}}
+\setlength{\parskip}{3pt plus 0.9pt minus 0.8pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks
+\raggedbottom
+\DeclareMathOperator{\rad}{rad}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{accent}\textbf{NUMBER THEORY}\hfill 26 December 2026}\par
+\vspace{2pt}\hrule height .6pt
+\vspace{12pt}
+{\raggedright\LARGE\bfseries\color{ink}Longer blocks with smaller\\least common multiple\par}
+\vspace{10pt}
+\noindent{\large Iulian Robert Andrei}\par
+\noindent{\small Independent researcher, Bucharest, Romania\\
+\href{mailto:andreiiulianrobert@gmail.com}{andreiiulianrobert@gmail.com}\sep
+\href{https://github.com/IulianRobert94}{github.com/IulianRobert94}}\par
+\vspace{12pt}
+
+\newcommand{\lc}{\operatorname{lcm}}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\fr}[1]{\left\{#1\right\}}
+\newcommand{\near}[1]{\left\|#1\right\|}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\av}{\mathbb E}
+\newcommand{\var}{\operatorname{Var}}
+\newcommand{\ZZ}{\mathbb Z}
+\noindent\textbf{Abstract.}
+We prove Conjecture~2 of Cambie. For every sufficiently large $k$ a block of $k$ consecutive integers can have larger least common multiple than a later block with $c\sqrt{k/\log k}$ extra terms. A quantitative form with polynomially bounded witnesses is verified in Lean. On the question of Erd\H{o}s about the first reversal for equal lengths, we give a lower bound from the prime number theorem and an upper bound $O(k^2/\log k)$. A Gaussian limit law describes reversals for blocks separated by a single unused integer. The variance constant is $2\log(4/\pi)$.
+
+\section{The questions}
+Write $M_k(n)=\lc(n+1,\dots,n+k)$ for integers $k\ge1$ and $n\ge0$. Erd\H{o}s \cite[pp.~67--68]{E} asked whether $M_k(n)>M_{k+1}(m)$ occurs infinitely often with $m>n+k$. The problem, now catalogued as Erd\H{o}s~678, was solved by Cambie \cite[Theorem~1]{C}, who obtained an arbitrarily large constant ratio for all sufficiently large $k$. His Conjecture~2 asks for an arbitrary \emph{length difference} $C\ge1$ in place of one. For example, taking $k=100$, $n=3367$ and $m=3468$ gives
+\[
+ 11846< M_{100}(3367)/M_{110}(3468)<11847.
+\]
+We use the fluctuations of the logarithm of the product divided by the lcm. Its periodic structure was studied by Farhi and Kane~\cite{FK}. The proof needs cancellation for pairs of coprime periods only.
+
+\begin{theorem}\label{main}
+Let $k,C$ be integers with $k\ge10^4$, $C\ge0$ and
+\[
+ (100\log k)^2\le k,\qquad 10^8(C+1)^2\log k<k .
+\]
+There are integers $k^9\le n<n+k<m<k^9+5k^6$ with $m+k+C\le k^{10}$ and
+\[
+ M_k(n)>k^{C+1} M_{k+C}(m).
+\]
+In particular, for each fixed $C\ge1$ the conjecture holds for every sufficiently large $k$.
+\end{theorem}
+
+Taking $C=\lfloor 10^{-5}\sqrt{k/\log k}\rfloor$ proves the assertion in the abstract. Section~\ref{elementary} proves Theorem~\ref{main} with explicit constants. The following further estimates use the same fluctuations with a prescribed shift.
+
+\begin{theorem}\label{early}
+Let $n_k$ be the least nonnegative integer $n$ such that $M_k(n)>M_k(m)$ for some $m>n+k$. For an absolute $c>0$ and all sufficiently large $k$,
+\[
+ k\exp\!\left(c\,\frac{(\log k)^{3/5}}{(\log\log k)^{1/5}}\right)<n_k\ll \frac{k^2}{\log k}.
+\]
+In the upper bound we may take $m=n+k+1$ and even replace $M_k(m)$ by $M_{k+\lfloor k^\eta\rfloor}(m)$ for some absolute $\eta>0$.
+\end{theorem}
+
+\noindent This is the minimum asked for by Erd\H{o}s on the same pages~\cite{E}. He noted $n_k/k\to\infty$ and asked for an estimate. The bounds leave the sharp order open.
+
+\begin{theorem}\label{law}
+Write $s_k=\sqrt{k\log k}$ and $\sigma^2=2\log(4/\pi)$. 
+\begin{enumerate}
+\item Fix $A>4$. For some absolute $b,\delta>0$, in any interval of at least $4k^4$ consecutive integers $n$ in $[k^2,k^A]$, at least a proportion $\delta$ satisfy
+\[
+ \log\frac{M_k(n)}{M_{k+C}(n+k+1)}\ge b s_k
+ \quad\text{for all integers }0\le C\le\frac{b}{A+1}\sqrt{k/\log k},
+\]
+once $k$ is sufficiently large in terms of $A$.
+\item Let $k\to\infty$, let $\log X/\log k\to\infty$, and choose $n$ uniformly among the integers in $[X,2X)$. If $C=C(k)\ge0$ is an integer and $C\log X/s_k\to\lambda<\infty$, then
+\[
+ \frac{1}{s_k}\log\frac{M_k(n)}{M_{k+C}(n+k+1)}
+ \ \xrightarrow{\ \mathrm{law}\ }\ \mathcal N(-\lambda,\sigma^2).
+\]
+Thus the reversal probability tends to $1-\Phi(\lambda/\sigma)$, where $\Phi$ is the standard normal distribution function.
+\end{enumerate}
+\end{theorem}
+
+Li~\cite[Theorem 1.3]{Li} proves a related central limit theorem for the small-prime part of a binomial coefficient when $k=O(\log X)$. Here we take a difference at a specified shift and obtain a different variance. The prime powers for a single prime will always be kept together in the probabilistic model.
+
+\section{A second moment on a finite interval}\label{elementary}
+Write $\Lambda$ for the von Mangoldt function and $\{x\}=x-\lfloor x\rfloor$. For $1\le q\le k$ put
+\[
+ c_q(n)=\left\lfloor\frac{n+k}{q}\right\rfloor-\left\lfloor\frac n q\right\rfloor,\enspace
+ f_q(n)=c_q(n)-k/q=\fr{n/q}-\fr{(n+k)/q},\enspace
+ D(n)=\sum_{q\le k}\Lambda(q) f_q(n).
+\]
+All three functions depend on $k$. Counting the copies of each prime power in the block gives
+\begin{equation}\label{logm}
+ \log M_k(n)=P(n)-B_k-D(n),\quad
+ P(n)=\sum_{i=1}^k\log(n+i),\quad
+ B_k=\sum_{q\le k}\Lambda(q)(k/q-1).
+\end{equation}
+Indeed, every $q\le k$ has at least one multiple in the block and the lcm keeps just one contribution from that level. Larger prime powers occur at most once. This is the valuation principle also used in \cite[Claim~5]{C}.
+
+\begin{lemma}\label{prime}
+Under the size conditions on $k$ in Theorem~\ref{main} there is a set $S$ of primes $\sqrt k<p\le k$ with $\sum_{p\in S}\log p\ge k/4$ such that $|f_p(n)|\ge1/200$ for every $n$ and $p\in S$.
+\end{lemma}
+\begin{proof}
+Put $h=\lfloor k/100\rfloor$ and $r=2h+1$. Retain the primes $r<p\le k$ which do not divide $\binom{k+h}r$. Then $p^2>k$ and none of $k-h,\dots,k+h$ is a multiple of $p$. Hence $|p c_p(n)-k|>h\ge k/200$. For the weight, the elementary Chebyshev bounds in Mathlib~\cite{mathlib} give
+\[
+ \theta(k)\ge k\log2-\log(k+1)-2\sqrt{k}\log k\ge k/2,
+ \qquad \theta(r)\le r\log4.
+\]
+One term in $(1+1/32)^{k+h}$ gives $\log\binom{k+h}r\le(k+h)/32+4r$. The lost prime weight is at most $2r+(k+h)/32+4r\le k/4$.
+\end{proof}
+
+Let $I$ be any interval of $L$ consecutive nonnegative integers. Each $f_q$ has period $q$, mean zero there and absolute value at most one. For coprime $p,q$, the product $f_p f_q$ has mean zero on every interval of length $pq$. Removing complete periods gives
+\begin{equation}\label{period}
+ \left|\sum_I f_q\right|\le q,\qquad
+ \left|\sum_I f_p f_q\right|\le pq\quad((p,q)=1).
+\end{equation}
+Put $U=\sum_{p\in S}(\log p)f_p$. For $p\in S$, every prime power $q\le k$ other than $p$ is coprime to $p$. Thus in both $\sum_I UD$ and $\sum_I U^2$, the total off-diagonal contribution in absolute value is at most $E=k^4\log^2 k$. The pointwise diagonal is at least
+\[
+ \sum_{p\in S}(\log p)^2 f_p(n)^2
+ \ge \frac{\log k}{80000}\sum_{p\in S}\log p\ge \frac{k\log k}{320000}.
+\]
+Using $D^2\ge2UD-U^2$ and \eqref{period}, we obtain
+\begin{equation}\label{mom}
+ \left|\sum_I D\right|\le k^2\log k,\qquad
+ \sum_I D^2\ge Lk\log k/320000-3E .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Take $L=k^6$ and $J=16(C+1)\log k$. The hypotheses give $E\le L$ and $k\log k/320000>J^2+3$. By \eqref{mom} every length-$L$ interval contains a point with $|D|>J$, one with $D\le1$ and one with $D\ge-1$.
+
+Use the three intervals starting at $k^9+jL$ for $j=0,2,4$. If the large absolute value in the middle interval is positive, take it for $D(m)$ and choose $D(n)\le1$ in the first interval. If negative, use it for $D(n)$ and choose $D(m)\ge-1$ in the last. Then $m>n+k$, $D(m)-D(n)>J-1$, and
+\[
+ P(m)-P(n)\le k(m-n)/n\le1.
+\]
+The bound on $C$ gives $C\le k$, so $m+k+C\le k^{10}$. Each additional term multiplies the lcm by at most $k^{10}$. Equation~\eqref{logm} yields
+\[
+ \log M_k(n)-\log M_{k+C}(m)>J-2-10C\log k>(C+1)\log k .
+\]
+\end{proof}
+
+
+\section{Reversals at a prescribed shift}\label{fourier}
+Put $u=k+1$, $Z(n)=D(n+u)-D(n)$, and let $\av_*$ denote averaging over a period $\lc(1,\ldots,k)$. We first compute the variance $V=\av_* Z^2$. Group terms into
+\[
+ Z=\sum_{p\le k} Z_p,\qquad
+ Z_p(n)=(\log p)\sum_{j=1}^{a_p}\big(f_{p^j}(n+u)-f_{p^j}(n)\big),
+ \qquad a_p=\lfloor\log_p k\rfloor.
+\]
+Under $\av_*$ the groups are independent by the Chinese remainder theorem. They are centered, have periods $p^{a_p}\le k$, and satisfy $|Z_p|\le a_p\log p\le\log k$ since each difference is $0$ or $\pm1$.
+
+\begin{lemma}\label{variance}
+$V\sim 2\log(4/\pi)\,k\log k$, and $\av_* Z^4\le 3V^2+(\log k)^2 V$.
+\end{lemma}
+\begin{proof}
+The fourth moment bound follows by expanding and keeping the terms with indices in pairs or all equal. The primes at most $\sqrt k$ contribute at most $\sqrt k\log^2 k$ to $V$. For $p>\sqrt k$ put $r=k\bmod p$. The nonconstant part of $f_p$ is the indicator of the last $r$ residue classes. Translating this set by $r$ changes $2\min(r,p-r)$ residues. Translating it by $r+1$ instead changes that count by at most two. Thus
+\[
+ V=\sum_{p\le k}(\log p)^2\,2\near{k/p}+o(k\log k),
+\]
+where $\|t\|$ denotes distance to the nearest integer. By the prime number theorem the normalized sum tends to $\int_0^1 2\|1/t\|\,dt$. Indeed, first restrict to $p\ge\epsilon k$, where $\log p/\log k\to1$ uniformly, use Riemann sums, and bound the discarded part by $O(\epsilon)$ after normalization. Changing variables and integrating by parts on each half unit interval gives
+\[
+ \int_1^\infty \frac{2\|v\|}{v^2}\,dv
+ =2\sum_{j=1}^\infty\log\frac{(j+1/2)^2}{j(j+1)}
+ =2\log(4/\pi)
+\]
+by the Wallis product.
+\end{proof}
+
+We give a short mean square estimate to control incomplete periods. Write $e(t)=\exp(2\pi i t)$. For integers $H>0$ and $t$ let
+\[
+ \av_{H,t}g=\frac{1}{H}\sum_{|j|<H}\left(1-\frac{|j|}{H}\right)g(t+j).
+\]
+Its multiplier on $e(\alpha n)$ is $e(t\alpha)K_H(\alpha)$, where
+\[
+ K_H(\alpha)=\left|\frac{1}{H}\sum_{j=0}^{H-1}e(j\alpha)\right|^2
+ \le \min(1,(2H\|\alpha\|)^{-2}).
+\]
+
+\begin{lemma}\label{window}
+If $F(n)=\sum_\alpha c_\alpha e(\alpha n)$ has finite frequency set separated modulo one by $\rho>0$, then
+\[
+ \left|\av_{H,t}|F|^2-\sum_\alpha|c_\alpha|^2\right|
+ \le\frac{\pi^2}{12H^2\rho^2}\sum_\alpha |c_\alpha|^2.
+\]
+\end{lemma}
+\begin{proof}
+After expanding, use $2|c_\alpha c_\beta|\le |c_\alpha|^2+|c_\beta|^2$. On each side of a fixed frequency, the $j$th neighbor up to distance $1/2$ is at least $j\rho$ away. The bound is $2\sum_{j\ge1}(2Hj\rho)^{-2}$ times the diagonal.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{law}, part 1]
+Every frequency of $Z$ is a fraction with reduced denominator at most $k$. For $Z^2$ the denominators are at most $k^2$. Distinct frequencies therefore have spacing at least $k^{-2}$ and $k^{-4}$ respectively. In Lemma~\ref{window}, the diagonal is the complete-period mean square. With $H=2k^4$ the two applications yield
+\[
+ \av_{H,t}Z^2\gg k\log k,\qquad \av_{H,t}Z^4\ll (k\log k)^2 .
+\]
+Also $|\av_{H,t} Z|\le 2u\sup |D|/H\ll k^2/H$, by shifting the triangular weights, whose total variation is $2/H$. Here $\sup|D|\le\sum_{q\le k}\Lambda(q)\ll k$.
+H\"older's inequality gives $\av_{H,t}|Z|\ge(\av_{H,t}Z^2)^{3/2}/(\av_{H,t}Z^4)^{1/2}\gg s_k$. Hence $\av_{H,t}\max(Z,0)\gg s_k$. Splitting at a sufficiently small positive multiple of $s_k$ and applying Cauchy--Schwarz to the upper tail gives $\Pr_{H,t}(Z\ge 3b s_k)\gg 1$ for some absolute $b>0$. Each weight is at most $1/H$. Partition a given interval into full pieces of $4k^4$ integers and a remainder. The full pieces cover at least half the interval. Center a triangular weight inside each piece. This yields a positive proportion of ordinary integers with $Z\ge3b s_k$. 
+Now $P(n+u)-P(n)\le ku/n\le2$. Each extra term costs at most $(A+1)\log k$ in the logarithm. Applying \eqref{logm} proves the assertion simultaneously throughout the range.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{law}, part 2]
+For every fixed integer $r\ge1$, the moment of $Z^r$ on $[X,2X)$ differs from its complete-period moment by $O_r(k^{2r}/X)$. In the expansion each product has period at most $k^r$. Summing its supremum bound over the ordered tuples costs at most $(\sum_p a_p\log p)^r\ll_r k^r$.
+
+On a full period, all moments of $Z/\sqrt V$ converge to the standard Gaussian moments. Indeed, expand a fixed moment and group the indices according to equality. Singleton groups vanish. A group of size $j\ge2$ costs at most $(\log k)^{j-2}V$ after summing the index, so every pattern with a group larger than two contributes $o(1)$ after normalization. For each pairing, requiring distinct indices changes the normalized contribution from one by $O_r(\log^2 k/V)$, by the bound on each individual variance. Moment convergence transfers to our interval. The Gaussian law is determined by its moments.
+
+It remains to identify the effect of the additional $C$ terms. For $r\ge k$ the identity
+\[
+ \frac{M_{r+1}(m)}{M_r(m)}
+ =\frac{m+r+1}{\gcd(m+r+1,\lc(1,\ldots,r))}
+\]
+follows by taking the gcd of the last term with each earlier one. At $m=n+u$ the mean of the logarithm of this gcd is
+\[
+ \sum_{q\le r}\Lambda(q)(1/q+O(1/X))\ll\log(2r)+r/X
+\]
+by partial summation. We have $C=O(s_k/\log X)$ and $C=o(k)$. The expected total loss from the gcds is $O(C\log k)=o(s_k)$, so Markov's inequality makes it negligible in probability. The $C$ logarithms of the new terms sum to $C\log X+O(C)$. Finally $P(n+u)-P(n)\ll k^2/X$. The claim follows from \eqref{logm} and Lemma~\ref{variance}.
+\end{proof}
+
+
+\section{How early can a reversal occur?}\label{first}
+\subsection{The lower bound}
+Let $\Psi(x)=\sum_{q\le x}\Lambda(q)$ and set
+$R(x)=(\log x)^{3/5}(\log\log x)^{-1/5}$. We use the classical Vinogradov--Korobov prime number theorem~\cite{PNT} in the form
+$\Psi(x)=x+O(x\exp(-c_0R(x)))$ for some $c_0>0$. For $z=n/k$, count each prime power above $k$ at its unique multiple in the block:
+\begin{align*}
+ \log M_k(n)
+ &=\Psi(k)+\sum_{1\le j\le z+1}
+ \left(\Psi\left(\frac{n+k}{j}\right)-\Psi\left(\max\!\left(k,\frac nj\right)\right)\right)\\
+ &=k(1+F(z))+O\big((n+k)\log(2+z)\exp(-c_0 R(k))\big),\\
+ F(z)&=\sum_{1\le j\le z} \frac1j + \frac{z+1}{\lfloor z\rfloor+1}-1 .
+\end{align*}
+All arguments of $\Psi$ in the sum are at least $k$. The continuous, piecewise linear function $F$ has slope $1/(\lfloor z\rfloor+1)$ off the integers. Thus $F(w)-F(z)\ge1/(z+2)$ for $w\ge z+1$.
+
+If $M_k(n)>M_k(m)$ with $m>n+k$, then $P(m)-P(n)<D(m)-D(n)\le2\Psi(k)$ by~\eqref{logm}. Since $P(m)-P(n)\ge k\log(m/(n+k))$, this forces $m\ll n+k$. For $z\le\exp(c_0 R(k)/4)$ both errors above are $o(k/(z+2))$, contradicting a reversal. This proves the lower bound in Theorem~\ref{early}.
+
+\subsection{A short-interval second moment}
+We first prove the elementary pair estimate needed to pass below the scale $k^2$. The proof is a form of the large sieve.
+
+\begin{lemma}\label{pairs}
+For integers $1\le g\le k$ the number of ordered pairs of primes $p,q\in(k/2,k]$ with $p-q=g$ is
+\[
+ \ll \frac{k}{\log^2 k}\,U(g),\qquad U(g)=\prod_{\ell\mid 2g,\ \ell\ {\rm prime}} (1-1/\ell)^{-2}.
+\]
+Moreover $\sum_{g\le x} U(g)\ll x$ for $x\ge1$.
+\end{lemma}
+\begin{proof}
+For primes $\ell\nmid2g$ define $v_\ell$ on the residues modulo $\ell$ to equal $-1$ on $0,-g$ and $2/(\ell-2)$ elsewhere. Its mean is zero and its mean square is $2/(\ell-2)$. Sum $\prod_{\ell\mid d}v_\ell(n)$ over squarefree $d\le\sqrt{k}$ coprime to $2g$, including $d=1$, to form $T(n)$. For every counted $q$ we have
+\[
+ T(q)=G:=\sum_{\substack{d\le\sqrt{k}\\(d,2g)=1}}\mu^2(d)\prod_{\ell\mid d}\frac{2}{\ell-2}.
+\]
+The complete-period mean of $|T|^2$ is $G$, by independence and centering. Each frequency has denominator at most $\sqrt{k}$. Lemma~\ref{window} with $H=2k,t=0$ gives $\sum_{1\le n\le k}|T(n)|^2\ll kG$.
+
+For a positive integer $m$ let $\tau(m)$ count its divisors. Grouping by prime support and using $\sum_{a\ge1}(a+1)\ell^{-a}\le2/(\ell-2)$ gives
+\[
+ G\ge\sum_{\substack{m\le\sqrt k\\(m,2g)=1}}\frac{\tau(m)}{m}
+ \ \ge\left(\sum_{\substack{j\le k^{1/4}\\(j,2g)=1}}\frac1j\right)^2
+ \gg \frac{\log^2 k}{U(g)} .
+\]
+For the last inequality, split each integer into its part supported on $2g$ and its coprime part, then sum the first part by geometric series. The result follows. Finally expand the product in $U(g)$ over odd squarefree divisors of $g$. Its mean is bounded by $4\prod_{\ell>2}(1+O(\ell^{-2}))$ over the primes.
+\end{proof}
+
+Expand $Z(n)=\sum_\alpha c_\alpha e(\alpha n)$ with distinct $\alpha\in[0,1)$, all of prime-power denominator at most $k$. The term at zero vanishes. Let
+\[
+ J=\{p\text{ prime}:2k/3<p<3k/4\},\qquad T(n)=\sum_{p\in J} c_{1/p}e(n/p).
+\]
+For $p\in J$, only the first level of $p$ contributes, and the geometric sum of the last $r=k-p$ residues gives
+\[
+ |c_{1/p}|=(\log p)\,\frac{|\sin(\pi r/p)|}{p\sin(\pi/p)}\,2|\sin(\pi(k+1)/p)|
+ \asymp\log k .
+\]
+In particular $B=\sum_{p\in J}|c_{1/p}|^2\asymp k\log k$ by the prime number theorem. Put $H=\lceil B_0 k^2/\log k\rceil$ for a sufficiently large absolute constant $B_0$. We claim that uniformly in $t$
+\begin{equation}\label{mix}
+ \left|\av_{H,t} Z\overline T-B\right|\le B/2,
+ \qquad \av_{H,t}|T|^2\le 2B .
+\end{equation}
+
+Indeed, consider first the off-diagonal terms with second frequency $1/q$ for a prime $q\in(k/2,k]$. Put $R_0=k^2/H$. Since $|1/p-1/q|\ge |p-q|/k^2$ and $|c_{1/q}|\le\log k$, Lemma~\ref{pairs} bounds their total by
+\[
+ \ll k \sum_{1\le g\le k} U(g)\min(1,R_0^2/g^2)
+ \ll kR_0\le k\log k/B_0 .
+\]
+This covers all off-diagonal terms for $|T|^2$. When $q\in(k/2,k]$ is a higher prime power, there are $O(\sqrt k\log k)$ choices. The same coefficient bound holds because all terms of a single prime have total supremum at most $\log k$. Summing the kernel bound over all integers $p\ne q$ in the range gives $O(R_0)$ per $q$, hence a total $o(k\log k)$ after including both logarithmic weights.
+
+All other frequencies have circular distance at least $1/(2k)$ from $1/p$ for $p\in J$. By Parseval and Lemma~\ref{variance}, $\sum_\alpha|c_\alpha|\le k\sqrt V$ since there are at most $k^2$ frequencies. Also $\sum_{p\in J}|c_{1/p}|\ll k$. The remaining error is $O((k/H)^2 k^2\sqrt V)=o(k\log k)$. This proves \eqref{mix}. Cauchy--Schwarz now gives $\av_{H,t} Z^2\gg k\log k$.
+
+\subsection{Choosing the sign}
+Take $t=2H$. On the support of the weights we have $n\asymp k^2/\log k$. We use Granville and Ramar\'e~\cite[eq.~(5.1)]{GR}:
+\[
+ \left|\sum_{p<y}\psi(x/p)\log p\right|
+ \ll_\epsilon\left(y^{1-c(\log y/\log x)^2}+y^{3/2+\epsilon}x^{-1/2}\right)\log^5 x
+ \quad (y\le x),
+\]
+where $c>0$ depends on $\epsilon$ and $\psi$ is the centered fractional part with the usual midpoint convention at integers. Taking $y=k$ and $\epsilon=1/10$ saves a fixed positive power of $k$ uniformly at $x=n,n+k,n+u,n+u+k$. Changing the integer convention costs $O(\log x)$, and including the endpoint costs $O(\log k)$. The prime powers above the first level have total weight $O(\sqrt k\log^2 k)$. We deduce $|Z|\ll k^{1-\tau}$ for some $0<\tau<1/2$.
+Since $|\av_{H,t} Z|\ll k^2/H\ll\log k$, we have
+\[
+ \av_{H,t}|Z|\gg k^\tau\log k,\qquad
+ \max_{H<n<3H} Z(n)\gg k^\tau\log k .
+\]
+Here the first assertion divides the second moment by the supremum bound, and the second uses $2\max(Z,0)=|Z|+Z$. For such an $n$, $P(n+u)-P(n)\le ku/n=O(\log k)$. Appending $\lfloor k^{\tau/2}\rfloor$ terms costs $O(k^{\tau/2}\log k)$ in the logarithm. Equation~\eqref{logm} proves the upper bound of Theorem~\ref{early} with $\eta=\tau/2$.
+
+\paragraph{The equal-length bound alone.}
+It also follows without the exponential sum estimate. Use $|Z|\le 2\Psi(k)\ll k$ in the preceding paragraph. Then $\av_{H,t}|Z|\gg\log k$ with an absolute constant independent of all sufficiently large $B_0$. Taking $B_0$ larger if necessary makes both $|\av_{H,t}Z|$ and $ku/n$ smaller than a tenth of this lower bound, since both are $O((\log k)/B_0)$.
+
+
+\section{Verification and scope}
+Lean 4.36 and Mathlib verify Theorem~\ref{main} as \code{Blocks.quantitative}~\cite{repo}. We also match the definitions used for Conjecture~2 in~\cite{formal}. The theorem
+\begin{center}\small\code{Blocks.strongerConsecutiveLcmConjecture}\end{center}
+proves this proposition unconditionally. The earlier project~\cite{formal} proves the implication from Cambie's sieve question. We leave that question open. The only reported axioms are \code{propext}, \code{Classical.choice} and \code{Quot.sound}. Theorems~\ref{early} and~\ref{law} are proved on paper. The estimate from~\cite{GR} is used only for the longer-block refinement in Theorem~\ref{early}.
+
+\paragraph{Acknowledgements.}
+OpenAI Codex was used as a tool in the discovery of the arguments, literature review, Lean verification, numerical checks and preparation of the manuscript. The author takes responsibility for the statements and proofs.
+
+\begin{thebibliography}{10}\small\raggedright
+\bibitem{E} P.~Erd\H{o}s.
+\href{https://static.renyi.hu/~p_erdos/1979-22.pdf}{Some unconventional problems in number theory}.
+\emph{Mathematics Magazine} 52 (1979), 67--70, \S2.
+\bibitem{C} S.~Cambie.
+\href{https://arxiv.org/abs/2410.09138}{Resolution of an Erd\H{o}s' problem on least common multiples}.
+arXiv:2410.09138v1 (2024), Theorem~1, Conjecture~2 and Question~3.
+\bibitem{FK} B.~Farhi and D.~Kane.
+\href{https://arxiv.org/abs/0808.1507}{New results on the least common multiple of consecutive integers}.
+arXiv:0808.1507 (2008).
+\bibitem{Li} E.~Li.
+\href{https://arxiv.org/abs/2606.08216}{Erd\H{o}s Problem 684 at Density One: Small-prime Parts of Binomial Coefficients and Gaussian Fluctuations}.
+arXiv:2606.08216 (2026).
+\bibitem{GR} A.~Granville and O.~Ramar\'e.
+\href{https://dms.umontreal.ca/~andrew/PDF/ramare.pdf}{Explicit bounds on exponential sums and the scarcity of squarefree binomial coefficients}.
+\emph{Mathematika} 43 (1996), 73--107. Equation (5.1) on p.~18 of the linked text.
+\bibitem{PNT} Analytic Number Theory Exponent Database.
+\href{https://teorth.github.io/expdb/blueprint/chap-prime_counting_function.html}{Distribution of primes, long ranges}. Vinogradov--Korobov error term. The version for $\Psi$ follows by partial summation.
+\bibitem{mathlib} The Mathlib Community.
+\href{https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Chebyshev.lean}{Chebyshev functions}. Mathlib v4.36.0, \code{theta_ge} and \code{theta_le_log4_mul_x}.
+\bibitem{formal} Google DeepMind.
+\href{https://github.com/google-deepmind/formal-papers-2024/tree/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2410.09138}{Formal Papers 2024, arXiv:2410.09138}. See \code{IntroExamples.lean} and \code{ConditionalConjecture.lean}.
+\bibitem{repo} I.~R.~Andrei.
+\href{https://github.com/IulianRobert94/longer-lcm-blocks}{Longer blocks with smaller least common multiple}. Lean sources and verification record (2026).
+\end{thebibliography}
+\end{document}

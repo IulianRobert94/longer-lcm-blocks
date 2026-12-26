@@ -1,0 +1,17 @@
+Longer blocks with smaller least common multiple
+Iulian Robert Andrei, 2026
+OpenAI Codex assisted as a research, proof development and writing tool.
+
+Two short definitions in Blocks/Cambie.lean are from Google DeepMind's
+formal-papers-2024, commit 386f845dce130a8604f86e8df99303918c544a9f.
+https://github.com/google-deepmind/formal-papers-2024/blob/386f845dce130a8604f86e8df99303918c544a9f/arxiv/2410.09138/Papers/arxiv_2410_09138/IntroExamples.lean
+The repository provides the Apache License, version 2.0, reproduced in LICENSE.
+The two definitions use a local namespace here. The proofs were written independently.
+
+The source of the question is Stijn Cambie, Resolution of an Erdős' problem
+on least common multiples, arXiv:2410.09138v1, copyright 2024 the author,
+https://arxiv.org/abs/2410.09138. The original paper is licensed under
+Creative Commons Attribution 4.0, https://creativecommons.org/licenses/by/4.0/ .
+The two definitions formalize the notation and conjecture in that article.
+Neither the original author nor the authors of the earlier formalization
+have endorsed these proofs.
